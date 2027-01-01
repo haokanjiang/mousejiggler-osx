@@ -36,7 +36,7 @@ if arguments.contains("--permission-status") {
     exit(1)
 }
 if arguments.contains("--version") {
-    print(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.1.0")
+    print(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.2.0")
     exit(0)
 }
 if arguments.contains(where: { ["-h", "-?", "--help"].contains($0) }) {

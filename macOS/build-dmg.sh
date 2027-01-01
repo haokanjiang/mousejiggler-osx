@@ -20,27 +20,20 @@ trap cleanup EXIT
 "$source_dir/build.sh" >/dev/null
 mkdir -p "$scratch/staging" "$mount_dir"
 ditto "$app_dir" "$scratch/staging/Mouse Jiggler.app"
+cp "$source_dir/../LICENSE" "$scratch/staging/LICENSE"
 ln -s /Applications "$scratch/staging/Applications"
 cat > "$scratch/staging/README.txt" <<'EOF'
-Mouse Jiggler 3.1.0 — macOS 13+ (Apple Silicon / Intel)
+Mouse Jiggler 3.2.0 — macOS 13+ (Apple Silicon / Intel)
 
 安装 / Install
 将 Mouse Jiggler.app 拖入 Applications，然后从“应用程序”打开。
 Drag Mouse Jiggler.app to Applications, then open it from Applications.
 
-本地构建说明 / Local build notice
-此安装包未经 Apple 公证。首次打开若提示“Apple 无法验证”或“已损坏或不完整”：
-This build is not notarized. If macOS says it cannot verify the app or that it is damaged:
+此安装包未经 Apple 公证。请核对发布页的 SHA256SUMS.txt。仅在确认来源可信且系统允许时，前往「系统设置 → 隐私与安全性」点击「仍要打开」。
+This build is not notarized by Apple. Check SHA256SUMS.txt on the release page. If you trust the source and macOS offers it, choose Open Anyway under System Settings > Privacy & Security.
 
-1. 点“完成”，不要移到废纸篓。打开“系统设置 → 隐私与安全性”，找到 Mouse Jiggler，点“仍要打开”。
-   Click Done, then open System Settings > Privacy & Security and click Open Anyway.
-2. 如果没有“仍要打开”，确认信任安装包来源后，在终端执行：
-   If Open Anyway is not shown, verify the source and run:
-
-   xattr -dr com.apple.quarantine "/Applications/Mouse Jiggler.app"
-
-   然后重新打开应用。正式分发需要 Developer ID 签名和 Apple 公证。
-   Open the app again. Public distribution requires Developer ID signing and notarization.
+在「系统设置 → 隐私与安全性 → 辅助功能」中允许已安装的 Mouse Jiggler。
+Grant Accessibility access to the installed app in System Settings > Privacy & Security > Accessibility.
 EOF
 
 hdiutil create -volname "Mouse Jiggler" -srcfolder "$scratch/staging" \
