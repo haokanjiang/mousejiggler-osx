@@ -142,9 +142,11 @@ internal sealed class NumberField : Panel
     var pad = (int)Math.Round (8 * this.DeviceDpi / 96F);
     var h = this.editor.PreferredHeight;
     var textHeight = SystemInformation.HighContrast ? h : this.editor.Font.Height;
-    this.editor.SetBounds (pad, (this.Height - textHeight + 1) / 2, Math.Max (1, this.Width - 5 * pad), h);
-    this.unit.SetBounds (this.Width - 3 * pad, 0, 3 * pad, this.Height);
-
+    // Segoe UI's digits sit one logical pixel above the line center.
+    var baseline = SystemInformation.HighContrast ? 0 : this.LogicalToDeviceUnits (1);
+    this.editor.SetBounds (pad, (this.Height - textHeight + 1) / 2 + baseline, Math.Max (1, this.Width - 5 * pad), h);
+    var unitOffset = this.unit.Text is "s" or "×" ? baseline : 0;
+    this.unit.SetBounds (this.Width - 3 * pad, -unitOffset, 3 * pad, this.Height);
   }
 
   protected override void OnPaint (PaintEventArgs e)

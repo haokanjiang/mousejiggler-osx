@@ -31,6 +31,31 @@ internal static class PanelTest
       using var image = new Bitmap (panel.Width, panel.Height);
       panel.DrawToBitmap (image, panel.ClientRectangle);
       image.Save (Path.Combine (args[2], $"{args[0]}-{args[1]}-{name}.png"), ImageFormat.Png);
+      foreach (var fieldName in new[] { "nudPeriod", "nudDistance" })
+      {
+        var editor = (NumericUpDown)panel.Controls.Find (fieldName, true)[0];
+        var spinner = editor.Controls.Cast<Control> ().Single (c => c is not TextBoxBase);
+        var field = editor.Parent!;
+        var origin = panel.PointToClient (field.PointToScreen (Point.Empty));
+        var arrowLeft = panel.PointToClient (spinner.PointToScreen (Point.Empty)).X;
+        var background = editor.BackColor.G;
+
+        double InkCenter (int left, int right)
+        {
+          var rows = Enumerable.Range (origin.Y + 4, field.Height - 8)
+              .Where (y => Enumerable.Range (left, right - left)
+                  .Any (x => Math.Abs (image.GetPixel (x, y).G - background) > 44)).ToArray ();
+          if (rows.Length == 0)
+            throw new InvalidOperationException ($"{fieldName}: no visible control content");
+          return (rows.First () + rows.Last ()) / 2.0;
+        }
+
+        var digits = InkCenter (origin.X + editor.Left, arrowLeft);
+        var arrows = InkCenter (arrowLeft, arrowLeft + spinner.Width);
+        Console.WriteLine ($"{fieldName}: digits {digits}, arrows {arrows}");
+        if (Math.Abs (digits - arrows) > 0.5)
+          throw new InvalidOperationException ($"{fieldName}: digits and arrows are misaligned");
+      }
       var sample = panel.PointToClient (toggle.PointToScreen (new Point (toggle.Width / 2, toggle.Height / 2)));
       if (image.GetPixel (sample.X, sample.Y).ToArgb () != form.BackColor.ToArgb ())
         throw new InvalidOperationException ("Switch background differs from window");
