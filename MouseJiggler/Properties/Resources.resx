@@ -196,7 +196,7 @@
     <value>Set X number of seconds for the jiggle interval.</value>
   </data>
   <data name="Program_OptSettings_Description" xml:space="preserve">
-    <value>Start with settings panel displayed.</value>
+    <value>Open the configuration window, even when minimized.</value>
   </data>
   <data name="Program_OptRespectLockedState_Description" xml:space="preserve">
     <value>Respect the locked state by pausing jiggling (and allowing sleep) while the workstation is locked.</value>
@@ -217,5 +217,41 @@
     <value>Mouse Jiggler encountered an unexpected error:
 
 {0}</value>
+  </data>
+  <data name="MainForm_StatusActive" xml:space="preserve">
+    <value>Jiggling</value>
+  </data>
+  <data name="MainForm_StatusPaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="MainForm_StatusOff" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="MainForm_StatusOffDetail" xml:space="preserve">
+    <value>System can sleep</value>
+  </data>
+  <data name="MainForm_StatusZenDetail" xml:space="preserve">
+    <value>Display stays awake</value>
+  </data>
+  <data name="MainForm_StatusInterval" xml:space="preserve">
+    <value>Every {0} seconds</value>
+  </data>
+  <data name="MainForm_StatusRandomInterval" xml:space="preserve">
+    <value>This interval: {0} s · 1–{1} s</value>
+  </data>
+  <data name="Panel_Subtitle" xml:space="preserve">
+    <value>Keep your display awake</value>
+  </data>
+  <data name="Panel_Zen" xml:space="preserve">
+    <value>Display stays awake without pointer movement.</value>
+  </data>
+  <data name="Panel_Seconds" xml:space="preserve">
+    <value>s</value>
+  </data>
+  <data name="Panel_Settings" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="Panel_Paused" xml:space="preserve">
+    <value>Paused while locked</value>
   </data>
 </root>

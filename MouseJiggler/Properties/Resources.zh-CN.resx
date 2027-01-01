@@ -25,16 +25,16 @@
     <value>指定模式没有对应的晃动轨迹。</value>
   </data>
   <data name="JiggleMode_Circle_DisplayName" xml:space="preserve">
-    <value>圆形</value>
+    <value>画圈</value>
   </data>
   <data name="JiggleMode_Linear_DisplayName" xml:space="preserve">
-    <value>线性</value>
+    <value>水平</value>
   </data>
   <data name="JiggleMode_Normal_DisplayName" xml:space="preserve">
     <value>普通</value>
   </data>
   <data name="JiggleMode_Zen_DisplayName" xml:space="preserve">
-    <value>禅</value>
+    <value>静默</value>
   </data>
   <data name="MainForm_HotKeyRegistrationFailed" xml:space="preserve">
     <value>无法注册全局热键（{0}）。该热键可能已被其他应用程序占用。</value>
@@ -91,7 +91,7 @@
     <value>设置鼠标晃动间隔秒数。</value>
   </data>
   <data name="Program_OptSettings_Description" xml:space="preserve">
-    <value>启动时显示设置面板。</value>
+    <value>直接打开配置窗口，即使已最小化。</value>
   </data>
   <data name="Program_OptRespectLockedState_Description" xml:space="preserve">
     <value>锁定工作站时暂停晃动（并允许系统休眠）。</value>
@@ -112,5 +112,41 @@
     <value>Mouse Jiggler 遇到意外错误：
 
 {0}</value>
+  </data>
+  <data name="MainForm_StatusActive" xml:space="preserve">
+    <value>正在摇动</value>
+  </data>
+  <data name="MainForm_StatusPaused" xml:space="preserve">
+    <value>已暂停</value>
+  </data>
+  <data name="MainForm_StatusOff" xml:space="preserve">
+    <value>空闲</value>
+  </data>
+  <data name="MainForm_StatusOffDetail" xml:space="preserve">
+    <value>系统可以睡眠</value>
+  </data>
+  <data name="MainForm_StatusZenDetail" xml:space="preserve">
+    <value>显示器保持唤醒</value>
+  </data>
+  <data name="MainForm_StatusInterval" xml:space="preserve">
+    <value>每 {0} 秒</value>
+  </data>
+  <data name="MainForm_StatusRandomInterval" xml:space="preserve">
+    <value>本次间隔 {0} 秒 · 1–{1} 秒</value>
+  </data>
+  <data name="Panel_Subtitle" xml:space="preserve">
+    <value>让显示器保持唤醒</value>
+  </data>
+  <data name="Panel_Zen" xml:space="preserve">
+    <value>保持显示器唤醒，指针停在原处。</value>
+  </data>
+  <data name="Panel_Seconds" xml:space="preserve">
+    <value>秒</value>
+  </data>
+  <data name="Panel_Settings" xml:space="preserve">
+    <value>打开配置</value>
+  </data>
+  <data name="Panel_Paused" xml:space="preserve">
+    <value>锁屏期间暂停</value>
   </data>
 </root>

@@ -17,8 +17,8 @@
     <Description>
 A utility to continuously jiggle the mouse pointer to prevent screen saver activation.
 
-Tick the 'Jiggling?' checkbox to begin jiggling the mouse; untick it to stop.
-The jiggle mode (under "Settings...") can be set to one of four options:
+Use the Jiggling switch to start or stop.
+The jiggle mode can be set to one of four options:
   - Normal: the pointer moves slightly with each jiggle.
   - Zen: the system believes the pointer is moving, preventing screen saver activation, but the pointer does not actually move. This may not work for idle detection under all applications.
   - Circle: the pointer moves in a circular pattern.
@@ -32,7 +32,7 @@ Command line options:
   -r, --random - Start with random variation enabled.
   -s, --seconds &lt;seconds&gt; - Set X number of seconds for the jiggle interval. [default: 60]
   -d, --distance &lt;distance&gt; - Set the multiplier for the jiggle distance. [default: 1]
-  -g, --settings - Start with settings panel displayed.
+  -g, --settings - Open the configuration window even when minimized.
   -l, --respect-locked-state - Pause jiggling while the workstation is locked.
   --stop-jiggling - Tell an already-running instance to stop jiggling, then exit.
   -?, -h, --help - Show help and usage information

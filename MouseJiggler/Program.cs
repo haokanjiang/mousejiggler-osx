@@ -78,6 +78,12 @@ public static class Program
     {
       if (!instance.WaitOne (0))
       {
+        if ((settings || Environment.GetCommandLineArgs ().Length == 1)
+            && EventWaitHandle.TryOpenExisting (Helpers.OpenSettingsEventName, out var openSettings))
+        {
+          using (openSettings)
+            return openSettings.Set () ? 0 : 1;
+        }
         Console.WriteLine (GetResourceString ("Program_AlreadyRunning"));
 
         return 1;

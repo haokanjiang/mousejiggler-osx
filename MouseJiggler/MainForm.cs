@@ -13,6 +13,8 @@ using ArkaneSystems.MouseJiggler.Properties;
 using Microsoft.Win32;
 using System;
 using System.ComponentModel;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Threading;
 using System.Windows.Forms;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
@@ -45,6 +47,8 @@ public partial class MainForm : Form
   public MainForm (bool jiggleOnStartup, bool minimizeOnStartup, JiggleMode jiggleMode, bool randomTimer, int jigglePeriod, int jiggleDistance, bool showSettings, bool respectLockedState)
   {
     this.InitializeComponent ();
+    this.InitializePanel (showSettings);
+    this.StylePanelButtons ();
     this.cmbJiggleMode.Format += (_, e) =>
     {
       if (e.ListItem is JiggleMode mode)
@@ -85,14 +89,8 @@ public partial class MainForm : Form
       this.nudDistance.Value = this.nudDistance.Minimum; // or any default value within the range
     this.JiggleDistance = (int)this.nudDistance.Value;
 
-    // Show settings panel on startup if requested
-    if (showSettings)
-    {
-      this.cbSettings.Checked = true;
-      this.panelSettings.Visible = true;
-    }
-
     // Component initial setting
+    this.UpdatePanelStatus ();
     this.tsmiStartJiggling.Visible = !this.cbJiggling.Checked;
     this.tsmiStopJiggling.Visible = this.cbJiggling.Checked;
   }
@@ -101,6 +99,14 @@ public partial class MainForm : Form
 
   private void MainForm_Load (object sender, EventArgs e)
   {
+    this.LayoutPanel ();
+    this._openSettingsEvent = new EventWaitHandle (false, EventResetMode.AutoReset, Helpers.OpenSettingsEventName);
+    this._openSettingsWait = ThreadPool.RegisterWaitForSingleObject (this._openSettingsEvent,
+        (_, _) =>
+        {
+          if (!this.IsDisposed && !this.Disposing && this.IsHandleCreated)
+            _ = this.InvokeAsync (this.OpenSettings);
+        }, null, Timeout.Infinite, false);
     SystemEvents.SessionSwitch += this.SystemEvents_SessionSwitch;
 
     // Listen for an external "--stop-jiggling" invocation asking us to stop, so that can be driven
@@ -114,13 +120,24 @@ public partial class MainForm : Form
 
   protected override void OnFormClosing (FormClosingEventArgs e)
   {
+    if (e.CloseReason == CloseReason.UserClosing)
+    {
+      e.Cancel = true;
+      this.Hide ();
+      return;
+    }
     SystemEvents.SessionSwitch -= this.SystemEvents_SessionSwitch;
 
+    this._openSettingsWait?.Unregister (null);
+    this._openSettingsEvent?.Dispose ();
     this._stopJigglingWait?.Unregister (null);
     this._stopJigglingEvent?.Dispose ();
 
     base.OnFormClosing (e);
   }
+
+  private EventWaitHandle? _openSettingsEvent;
+  private RegisteredWaitHandle? _openSettingsWait;
 
   private EventWaitHandle? _stopJigglingEvent;
 
@@ -169,20 +186,18 @@ public partial class MainForm : Form
 
   private void cmdAbout_Click (object sender, EventArgs e) => new AboutBox ().ShowDialog (this);
 
-  private void trayMenu_ClickOpen (object sender, EventArgs e) => this.niTray_DoubleClick (sender, e);
+  private void trayMenu_ClickOpen (object sender, EventArgs e) => this.OpenSettings ();
 
   private void trayMenu_ClickExit (object sender, EventArgs e) => Application.Exit ();
 
   private void trayMenu_ClickStartJiggling (object sender, EventArgs e)
   {
     this.cbJiggling.Checked = true;
-    this.UpdateNotificationAreaText ();
   }
 
   private void trayMenu_ClickStopJiggling (object sender, EventArgs e)
   {
     this.cbJiggling.Checked = false;
-    this.UpdateNotificationAreaText ();
   }
 
   protected override void OnHandleCreated (EventArgs e)
@@ -239,7 +254,7 @@ public partial class MainForm : Form
 
   #region Property synchronization
 
-  private void cbSettings_CheckedChanged (object sender, EventArgs e) => this.panelSettings.Visible = this.cbSettings.Checked;
+  private void cmdQuit_Click (object sender, EventArgs e) => Application.Exit ();
 
   private void cbMinimize_CheckedChanged (object sender, EventArgs e) => this.MinimizeOnStartup = this.cbMinimize.Checked;
 
@@ -248,6 +263,9 @@ public partial class MainForm : Form
     if (this.cmbJiggleMode.SelectedItem is JiggleMode mode)
     {
       this.JiggleMode = mode;
+      this.lastMovement.Text = string.Empty;
+      this.LayoutPanel ();
+      this.UpdatePanelStatus ();
       this.Pattern = mode switch
       {
         JiggleMode.Normal => JigglePatterns.Normal,
@@ -259,13 +277,25 @@ public partial class MainForm : Form
     }
   }
 
-  private void cbRandom_CheckedChanged (object sender, EventArgs e) => this.RandomTimer = this.cbRandom.Checked;
+  private void cbRandom_CheckedChanged (object sender, EventArgs e)
+  {
+    this.RandomTimer = this.cbRandom.Checked;
+    this.UpdatePanelStatus ();
+  }
 
   private void cbRespectLockedState_CheckedChanged (object sender, EventArgs e) => this.RespectLockedState = this.cbRespectLockedState.Checked;
 
-  private void nudPeriod_ValueChanged (object sender, EventArgs e) => this.JigglePeriod = (int)this.nudPeriod.Value;
+  private void nudPeriod_ValueChanged (object sender, EventArgs e)
+  {
+    this.JigglePeriod = (int)this.nudPeriod.Value;
+    this.UpdatePanelStatus ();
+  }
 
-  private void nudDistance_ValueChanged (object sender, EventArgs e) => this.JiggleDistance = (int)this.nudDistance.Value;
+  private void nudDistance_ValueChanged (object sender, EventArgs e)
+  {
+    this.JiggleDistance = (int)this.nudDistance.Value;
+    this.UpdatePanelStatus ();
+  }
 
   #endregion Property synchronization
 
@@ -286,7 +316,6 @@ public partial class MainForm : Form
   {
     this.UpdateJigglingState ();
     this.UpdateTrayMenu ();
-    this.UpdateNotificationAreaText ();
   }
 
   /// <summary>
@@ -303,6 +332,77 @@ public partial class MainForm : Form
 
     this.Step = 0;
     this.jiggleTimer.Enabled = this.JigglingActive;
+    if (!this.JigglingActive)
+      this.lastMovement.Text = string.Empty;
+    this.UpdatePanelStatus ();
+  }
+
+  private void UpdatePanelStatus ()
+  {
+    var status = this.JigglingActive ? "Active" : this.cbJiggling.Checked ? "Paused" : "Off";
+    this.lblStatus.Text = GetResourceString ("MainForm_Status" + status);
+    this.lblStatusDetail.Text = status switch
+    {
+      "Off" => GetResourceString ("MainForm_StatusOffDetail"),
+      "Paused" => GetResourceString ("Panel_Paused"),
+      _ when this.JiggleMode == JiggleMode.Zen => GetResourceString ("MainForm_StatusZenDetail"),
+      _ when this.RandomTimer => string.Format (GetResourceString ("MainForm_StatusRandomInterval"),
+          this.jiggleTimer.Interval / 1000, this.JigglePeriod),
+      _ => string.Format (GetResourceString ("MainForm_StatusInterval"), this.JigglePeriod)
+    };
+    this.UpdateNotificationAreaText ();
+    this.statusAccent.Invalidate ();
+    this.panelBase.Invalidate ();
+  }
+
+  private void StylePanelButtons ()
+  {
+    if (SystemInformation.HighContrast)
+      return;
+
+    var hover = Application.IsDarkModeEnabled ? Color.FromArgb (69, 53, 43) : Color.FromArgb (240, 227, 216);
+    foreach (var button in new ButtonBase[] { this.cmdAbout, this.cmdTrayify, this.cmdQuit })
+    {
+      button.FlatStyle = FlatStyle.Flat;
+      button.FlatAppearance.BorderSize = 0;
+      button.FlatAppearance.MouseOverBackColor = hover;
+      button.FlatAppearance.MouseDownBackColor = hover;
+      button.BackColor = Color.Transparent;
+      button.UseVisualStyleBackColor = false;
+    }
+    this.cmdQuit.TextAlign = ContentAlignment.MiddleLeft;
+  }
+
+  private void DrawDivider (object? sender, PaintEventArgs e)
+  {
+    using var pen = new Pen (SystemInformation.HighContrast ? SystemColors.WindowText
+        : Application.IsDarkModeEnabled ? Color.FromArgb (85, 76, 71) : Color.FromArgb (223, 216, 211));
+    e.Graphics.DrawLine (pen, 0, 0, this.panelFooter.ClientSize.Width - 1, 0);
+  }
+
+  private void panelBase_Paint (object sender, PaintEventArgs e)
+  {
+    if (SystemInformation.HighContrast)
+      return;
+
+    var dpiScale = this.DeviceDpi / 96F;
+    var card = new RectangleF (0, 0, this.panelBase.ClientSize.Width - 1,
+        this.panelBase.ClientSize.Height - 1);
+    var dark = Application.IsDarkModeEnabled;
+    var fill = dark ? Color.FromArgb (62, 56, 53) : Color.FromArgb (241, 233, 227);
+
+    using var path = new GraphicsPath ();
+    path.AddRoundedRectangle (card, new SizeF (12F * dpiScale, 12F * dpiScale));
+    using var brush = new SolidBrush (fill);
+    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+    e.Graphics.FillPath (brush, path);
+  }
+
+  private void statusAccent_Paint (object sender, PaintEventArgs e)
+  {
+    using var brush = new SolidBrush (SystemInformation.HighContrast ? SystemColors.WindowText
+        : this.JigglingActive ? PanelSwitch.Accent : SystemColors.GrayText);
+    DrawPointer (e.Graphics, this.statusAccent.ClientRectangle, brush);
   }
 
   /// <summary>
@@ -332,7 +432,8 @@ public partial class MainForm : Form
     Helpers.StayAwake ();
 
     // Don't jiggle if the user has moved the mouse since the last jiggle, to avoid interfering with user input.
-    if (Helpers.HasMouseMoved ())
+    var panel = this.compact ? this.popup : this;
+    if (Helpers.HasMouseMoved () || (panel.Visible && panel.Bounds.Contains (Cursor.Position)))
     {
       return;
     }
@@ -348,13 +449,14 @@ public partial class MainForm : Form
 
     Helpers.Jiggle (deltax, deltay);
 
-    Helpers.UpdateMousePosition ();
+    if (Helpers.UpdateMousePosition () && this.JiggleMode != JiggleMode.Zen)
+      this.lastMovement.Text = DateTime.Now.ToString ("HH:mm:ss");
 
     if (this.RandomTimer)
     {
       var newInterval = Random.Shared.Next(1, this.JigglePeriod + 1) * 1000;
-      this.lbPeriod.Text = string.Format (GetResourceString ("MainForm_PeriodValueFormat"), newInterval / 1000);
       this.jiggleTimer.Interval = newInterval;
+      this.UpdatePanelStatus ();
     }
     else
       this.jiggleTimer.Interval = this.JigglePeriod * 1000;
@@ -387,24 +489,19 @@ public partial class MainForm : Form
 
   #region Minimize and restore
 
-  private void cmdTrayify_Click (object sender, EventArgs e) => this.MinimizeToTray ();
-
-  private void niTray_DoubleClick (object sender, EventArgs e) => this.RestoreFromTray ();
-
-  private void MinimizeToTray ()
+  private void cmdTrayify_Click (object sender, EventArgs e)
   {
-    this.Visible = false;
-    this.ShowInTaskbar = false;
-    this.niTray.Visible = true;
-
-    this.UpdateNotificationAreaText ();
+    if (this.compact)
+      this.OpenSettings ();
+    else
+      this.Hide ();
   }
 
-  private void RestoreFromTray ()
+  protected override void OnResize (EventArgs e)
   {
-    this.Visible = true;
-    this.ShowInTaskbar = true;
-    this.niTray.Visible = false;
+    base.OnResize (e);
+    if (this.WindowState == FormWindowState.Minimized)
+      this.Hide ();
   }
 
   #endregion Minimize and restore
@@ -485,7 +582,6 @@ public partial class MainForm : Form
       Settings.Default.Save ();
 
       this.jiggleTimer.Interval = value * 1000;
-      this.lbPeriod.Text = string.Format (GetResourceString ("MainForm_PeriodValueFormat"), value);
 
       this.OnPropertyChanged (nameof (this.JigglePeriod));
     }
@@ -545,8 +641,8 @@ public partial class MainForm : Form
 
   private void MainForm_Shown (object sender, EventArgs e)
   {
-    if (this._firstShown && this.MinimizeOnStartup)
-      this.MinimizeToTray ();
+    if (this._firstShown && this.MinimizeOnStartup && !this.openSettingsOnStartup)
+      this.Hide ();
 
     this._firstShown = false;
   }

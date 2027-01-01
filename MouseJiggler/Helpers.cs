@@ -38,6 +38,7 @@ internal static class Helpers
   ///     Name of the system-wide event used to ask an already-running instance to stop jiggling, without
   ///     having to find and message its window. Session-local, matching the single-instance mutex's scope.
   /// </summary>
+  internal const string OpenSettingsEventName = "ArkaneSystems.MouseJiggler.OpenSettings";
   internal const string StopJigglingEventName = "ArkaneSystems.MouseJiggler.StopJigglingRequest";
 
   #endregion Single instance signaling
@@ -142,13 +143,15 @@ internal static class Helpers
   /// <remarks>This method retrieves the current position of the mouse cursor using platform invocation and
   /// updates internal state accordingly. If the cursor position cannot be obtained, the stored values remain
   /// unchanged.</remarks>
-  public static void UpdateMousePosition ()
+  public static bool UpdateMousePosition ()
   {
-    if (PInvoke.GetCursorPos (out var point))
-    {
-      lastx = point.X;
-      lasty = point.Y;
-    }
+    if (!PInvoke.GetCursorPos (out var point))
+      return false;
+
+    var moved = lastx != point.X || lasty != point.Y;
+    lastx = point.X;
+    lasty = point.Y;
+    return moved;
   }
 
   #endregion Movement detection

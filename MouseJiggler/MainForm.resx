@@ -175,25 +175,22 @@
     <value>Mouse Jiggler</value>
   </data>
   <data name="cbJiggling.Text" xml:space="preserve">
-    <value>Jiggling?</value>
-  </data>
-  <data name="cbSettings.Text" xml:space="preserve">
-    <value>Settings...</value>
+    <value>Jiggling</value>
   </data>
   <data name="cbRandom.Text" xml:space="preserve">
-    <value>Randomize?</value>
+    <value>Random interval</value>
   </data>
   <data name="cbMinimize.Text" xml:space="preserve">
-    <value>Minimize on start?</value>
+    <value>Start minimized</value>
   </data>
   <data name="cbRespectLockedState.Text" xml:space="preserve">
-    <value>Respect lock state?</value>
+    <value>Pause while locked</value>
   </data>
   <data name="lblPeriodLabel.Text" xml:space="preserve">
-    <value>Interval (s):</value>
+    <value>Interval</value>
   </data>
   <data name="lblDistanceLabel.Text" xml:space="preserve">
-    <value>Distance (multiplier):</value>
+    <value>Distance</value>
   </data>
   <data name="lbPeriod.Text" xml:space="preserve">
     <value>s</value>
@@ -202,7 +199,7 @@
     <value>Mouse Jiggler</value>
   </data>
   <data name="tsmiOpen.Text" xml:space="preserve">
-    <value>Open</value>
+    <value>Open settings</value>
   </data>
   <data name="tsmiStartJiggling.Text" xml:space="preserve">
     <value>Start Jiggling</value>
@@ -212,5 +209,17 @@
   </data>
   <data name="tsmiExit.Text" xml:space="preserve">
     <value>Exit</value>
+  </data>
+  <data name="lblMode.Text" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="cmdAbout.AccessibleName" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="cmdTrayify.AccessibleName" xml:space="preserve">
+    <value>Minimize to tray</value>
+  </data>
+  <data name="cmdQuit.Text" xml:space="preserve">
+    <value>Quit Mouse Jiggler</value>
   </data>
 </root>

@@ -16,10 +16,7 @@
     <value>Mouse Jiggler</value>
   </data>
   <data name="cbJiggling.Text" xml:space="preserve">
-    <value>启用晃动</value>
-  </data>
-  <data name="cbSettings.Text" xml:space="preserve">
-    <value>设置...</value>
+    <value>摇动鼠标</value>
   </data>
   <data name="cbRandom.Text" xml:space="preserve">
     <value>随机间隔</value>
@@ -28,13 +25,13 @@
     <value>启动时最小化</value>
   </data>
   <data name="cbRespectLockedState.Text" xml:space="preserve">
-    <value>锁定时暂停晃动</value>
+    <value>锁屏时暂停</value>
   </data>
   <data name="lblPeriodLabel.Text" xml:space="preserve">
-    <value>间隔(秒):</value>
+    <value>间隔</value>
   </data>
   <data name="lblDistanceLabel.Text" xml:space="preserve">
-    <value>距离倍率:</value>
+    <value>距离</value>
   </data>
   <data name="lbPeriod.Text" xml:space="preserve">
     <value>秒</value>
@@ -43,15 +40,27 @@
     <value>Mouse Jiggler</value>
   </data>
   <data name="tsmiOpen.Text" xml:space="preserve">
-    <value>打开</value>
+    <value>打开配置</value>
   </data>
   <data name="tsmiStartJiggling.Text" xml:space="preserve">
-    <value>开始晃动</value>
+    <value>开始摇动</value>
   </data>
   <data name="tsmiStopJiggling.Text" xml:space="preserve">
-    <value>停止晃动</value>
+    <value>停止摇动</value>
   </data>
   <data name="tsmiExit.Text" xml:space="preserve">
     <value>退出</value>
+  </data>
+  <data name="lblMode.Text" xml:space="preserve">
+    <value>模式</value>
+  </data>
+  <data name="cmdAbout.AccessibleName" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="cmdTrayify.AccessibleName" xml:space="preserve">
+    <value>最小化到托盘</value>
+  </data>
+  <data name="cmdQuit.Text" xml:space="preserve">
+    <value>退出 Mouse Jiggler</value>
   </data>
 </root>
