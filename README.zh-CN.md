@@ -111,7 +111,7 @@ MOUSEJIGGLER_SIGNING_IDENTITY="<本机签名身份>" ./macOS/build-dmg.sh
 
 ## 一次发布两个平台
 
-1. 在 **Actions → Desktop Release → Run workflow** 选择要构建的分支。首次试跑可留空 `tag`，在工作流产物中下载 `desktop-release`。
+1. 在 **Actions → Desktop Release → Run workflow** 选择要构建的分支。若默认的 Mac 运行器长时间排队，可以取消该次运行，在 `macos_runner` 中改选 `macos-26-intel` 重试。两者均生成通用 DMG。首次试跑可留空 `tag`，在工作流产物中下载 `desktop-release`。
 2. 发布前同步项目文件、应用信息和安装说明中的版本号。输入新的标签（如 `v3.2.0`）后运行，全部构建和校验通过才会创建 Release，附上四个 Windows ZIP、一个通用 DMG 和 `SHA256SUMS.txt`。
 3. 也可从 GitHub 发布已有草稿，工作流会构建对应标签并上传同名附件。两种方式任选其一。
 

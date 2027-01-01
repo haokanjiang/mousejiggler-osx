@@ -5,6 +5,13 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
+      macos_runner:
+        description: 'Mac build host (both options produce a universal DMG)'
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-26-intel
       tag:
         description: 'New release tag (leave empty to build and verify only)'
         required: false
@@ -52,7 +59,7 @@ jobs:
 
   macos:
     name: macOS / Universal
-    runs-on: macos-26
+    runs-on: ${{ inputs.macos_runner == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
         with:

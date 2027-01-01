@@ -111,7 +111,7 @@ The app and DMG appear under `macOS/build/`. Use `./macOS/build.sh` for just the
 
 ## Release both platforms
 
-1. Go to **Actions → Desktop Release → Run workflow** and choose a branch. Leave `tag` empty for a build-only run. Download the verified files from the `desktop-release` artifact.
+1. Go to **Actions → Desktop Release → Run workflow** and choose a branch. If the default Mac host stays queued, cancel the run and retry with `macos-26-intel` under `macos_runner`. Either host builds a universal DMG. Leave `tag` empty for a build-only run. Download the verified files from the `desktop-release` artifact.
 2. Before publishing, align the versions in the project, app metadata and installation notes. Enter a new tag such as `v3.2.0`. Once all builds and checks pass, the workflow creates one release with four Windows ZIPs, one universal DMG and `SHA256SUMS.txt`.
 3. Alternatively, publish a draft on GitHub. The workflow builds its tag and uploads the assets, replacing files with matching names. Use one release path per version.
 
