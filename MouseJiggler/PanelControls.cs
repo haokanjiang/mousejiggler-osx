@@ -110,18 +110,22 @@ internal sealed class NumberField : Panel
     editor.BorderStyle = BorderStyle.None;
     editor.BackColor = PanelColors.Input;
     unit.BackColor = PanelColors.Surface;
-    editor.Layout += (_, _) =>
-    {
-      // Borderless UpDownEdit starts at y=0 despite its taller spinner.
-      foreach (Control part in editor.Controls)
-        if (part is TextBoxBase)
-          part.Top = Math.Max (0, (editor.ClientSize.Height - part.Font.Height) / 2);
-    };
+    editor.HandleCreated += (_, _) => this.CenterDigits ();
+    editor.SizeChanged += (_, _) => this.CenterDigits ();
     editor.Enter += (_, _) => this.Invalidate ();
     editor.Leave += (_, _) => this.Invalidate ();
     foreach (Control part in editor.Controls)
       if (part is not TextBoxBase)
         part.Paint += this.DrawArrows;
+  }
+
+  // UpDownBase lays out the borderless edit at the top of its spinner.
+  // Align the edit's text line to the middle of the *whole* field after layout.
+  private void CenterDigits ()
+  {
+    foreach (Control part in this.editor.Controls)
+      if (part is TextBoxBase)
+        part.Top = Math.Max (0, (this.Height - part.Font.Height + 1) / 2 - this.editor.Top);
   }
 
   private void DrawArrows (object? sender, PaintEventArgs e)
@@ -148,6 +152,8 @@ internal sealed class NumberField : Panel
     var h = this.editor.PreferredHeight;
     this.editor.SetBounds (pad, (this.Height - h) / 2, Math.Max (1, this.Width - 5 * pad), h);
     this.unit.SetBounds (this.Width - 3 * pad, 0, 3 * pad, this.Height);
+    if (!SystemInformation.HighContrast)
+      this.CenterDigits ();
   }
 
   protected override void OnPaint (PaintEventArgs e)
