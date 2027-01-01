@@ -110,22 +110,11 @@ internal sealed class NumberField : Panel
     editor.BorderStyle = BorderStyle.None;
     editor.BackColor = PanelColors.Input;
     unit.BackColor = PanelColors.Surface;
-    editor.HandleCreated += (_, _) => this.CenterDigits ();
-    editor.SizeChanged += (_, _) => this.CenterDigits ();
     editor.Enter += (_, _) => this.Invalidate ();
     editor.Leave += (_, _) => this.Invalidate ();
     foreach (Control part in editor.Controls)
       if (part is not TextBoxBase)
         part.Paint += this.DrawArrows;
-  }
-
-  // UpDownBase lays out the borderless edit at the top of its spinner.
-  // Align the edit's text line to the middle of the *whole* field after layout.
-  private void CenterDigits ()
-  {
-    foreach (Control part in this.editor.Controls)
-      if (part is TextBoxBase)
-        part.Top = Math.Max (0, (this.Height - part.Font.Height + 1) / 2 - this.editor.Top);
   }
 
   private void DrawArrows (object? sender, PaintEventArgs e)
@@ -135,7 +124,9 @@ internal sealed class NumberField : Panel
     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
     var scale = this.DeviceDpi / 96F;
     var x = part.Width / 2F;
-    var y = part.Height / 2F;
+    // Draw both chevrons about the field center, independent of the
+    // extra space below the native borderless editor's text line.
+    var y = this.Height / 2F - this.editor.Top - part.Top;
     using var pen = new Pen (PanelColors.Muted, 1.25F * scale) { LineJoin = LineJoin.Round };
     foreach (var sign in new[] { -1, 1 })
       e.Graphics.DrawLines (pen, new PointF[] {
@@ -150,10 +141,10 @@ internal sealed class NumberField : Panel
       return;
     var pad = (int)Math.Round (8 * this.DeviceDpi / 96F);
     var h = this.editor.PreferredHeight;
-    this.editor.SetBounds (pad, (this.Height - h) / 2, Math.Max (1, this.Width - 5 * pad), h);
+    var textHeight = SystemInformation.HighContrast ? h : this.editor.Font.Height;
+    this.editor.SetBounds (pad, (this.Height - textHeight + 1) / 2, Math.Max (1, this.Width - 5 * pad), h);
     this.unit.SetBounds (this.Width - 3 * pad, 0, 3 * pad, this.Height);
-    if (!SystemInformation.HighContrast)
-      this.CenterDigits ();
+
   }
 
   protected override void OnPaint (PaintEventArgs e)
