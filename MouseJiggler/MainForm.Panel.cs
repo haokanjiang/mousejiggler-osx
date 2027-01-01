@@ -21,8 +21,9 @@ public partial class MainForm
   private readonly Label lastMovement = new () { TextAlign = ContentAlignment.MiddleRight };
   private readonly Label distanceUnit = new () { Text = "×" };
   private readonly Label zenDetail = new () { AutoEllipsis = true };
-  private readonly Label heading = new () { TextAlign = ContentAlignment.MiddleCenter };
-  private readonly Label subtitle = new () { TextAlign = ContentAlignment.MiddleCenter };
+  private readonly ContextMenuStrip modeMenu = new ();
+  private NumberField periodField = null!;
+  private NumberField distanceField = null!;
   private bool compact => this.controlPanel.Parent == this.popup;
   private bool openSettingsOnStartup;
   private string minimizeLabel = string.Empty;
@@ -39,14 +40,14 @@ public partial class MainForm
     this.AutoScroll = this.popup.AutoScroll = true;
     this.popup.Deactivate += (_, _) =>
     {
-      if (!this.popup.Visible || this.cmbJiggleMode.DroppedDown)
+      if (!this.popup.Visible || this.modeMenu.Visible)
         return;
       this.dismissedAt = Environment.TickCount64;
       this.popup.Hide ();
     };
     this.popup.KeyDown += (_, e) =>
     {
-      if (e.KeyCode == Keys.Escape && !this.cmbJiggleMode.DroppedDown)
+      if (e.KeyCode == Keys.Escape && !this.modeMenu.Visible)
       {
         e.SuppressKeyPress = true;
         this.popup.Hide ();
@@ -61,12 +62,12 @@ public partial class MainForm
       }
     };
 
-    this.heading.Text = this.Text;
-    this.heading.Font = new Font (this.Font.FontFamily, 17, FontStyle.Bold);
-    this.subtitle.Text = GetResourceString ("Panel_Subtitle");
-    this.Controls.AddRange ([this.heading, this.subtitle]);
+    this.components.Add (this.modeMenu);
     this.panelBase.Controls.Add (this.lastMovement);
-    this.panelSettings.Controls.Add (this.distanceUnit);
+    this.periodField = new NumberField (this.nudPeriod, this.lbPeriod);
+    this.distanceField = new NumberField (this.nudDistance, this.distanceUnit);
+    this.panelPrimary.Controls.Add (this.periodField);
+    this.panelSettings.Controls.Add (this.distanceField);
     this.zenDetail.Text = GetResourceString ("Panel_Zen");
     this.panelPrimary.Controls.Add (this.zenDetail);
     this.lblStatus.AutoSize = this.lblStatusDetail.AutoSize = false;
@@ -79,9 +80,17 @@ public partial class MainForm
     this.nudDistance.AccessibleName = this.lblDistanceLabel.Text;
     this.cmbJiggleMode.AccessibleName = this.lblMode.Text;
     this.cmdAbout.Text = this.cmdAbout.AccessibleName;
+    this.cmbJiggleMode.AccessibleRole = AccessibleRole.ButtonDropDown;
+    this.cmbJiggleMode.KeyDown += (_, e) =>
+    {
+      if (e.KeyCode is Keys.Down or Keys.F4)
+      {
+        e.SuppressKeyPress = true;
+        this.cmbJiggleMode.PerformClick ();
+      }
+    };
     this.minimizeLabel = this.cmdTrayify.AccessibleName ?? string.Empty;
     this.panelPrimary.Paint += this.DrawDivider;
-    this.Paint += this.DrawWelcomeIcon;
     this.niTray.MouseClick += this.TrayClick;
     this.niTray.MouseDoubleClick += (_, e) =>
     {
@@ -93,10 +102,10 @@ public partial class MainForm
     if (!SystemInformation.HighContrast)
     {
       var dark = Application.IsDarkModeEnabled;
-      this.BackColor = this.popup.BackColor = dark ? Color.FromArgb (47, 46, 45) : Color.FromArgb (249, 248, 247);
+      this.BackColor = this.popup.BackColor = PanelColors.Surface;
       this.ForeColor = this.popup.ForeColor = dark ? Color.WhiteSmoke : Color.FromArgb (36, 34, 32);
-      foreach (var label in new[] { this.lastMovement, this.lblStatusDetail, this.subtitle, this.distanceUnit, this.lbPeriod, this.zenDetail })
-        label.ForeColor = dark ? Color.FromArgb (199, 195, 192) : Color.FromArgb (95, 90, 86);
+      foreach (var label in new[] { this.lastMovement, this.lblStatusDetail, this.distanceUnit, this.lbPeriod, this.zenDetail })
+        label.ForeColor = PanelColors.Muted;
     }
     foreach (var label in new[] { this.lblStatus, this.lblStatusDetail, this.lastMovement })
       label.BackColor = Color.Transparent;
@@ -111,11 +120,11 @@ public partial class MainForm
     var zen = this.JiggleMode == JiggleMode.Zen;
     var host = small ? this.popup : this;
     var area = (small ? Screen.FromPoint (this.trayAnchor) : Screen.FromControl (this)).WorkingArea;
-    var width = small ? 288 : 400;
-    var inset = small ? 14 : 28;
-    var top = small ? 14 : 128;
-    var row = Math.Max (36, (int)Math.Ceiling (this.Font.Height * 96.0 / this.DeviceDpi) + 14);
-    var right = width - 6;
+    var width = small ? 288 : 336;
+    var inset = small ? 14 : 18;
+    var top = inset;
+    var row = Math.Max (small ? 36 : 40, (int)Math.Ceiling (this.Font.Height * 96.0 / this.DeviceDpi) + 14);
+    var right = width - 8;
     var primaryHeight = 8 + row * 3;
     var settingsHeight = row * (zen ? 2 : 4);
     var footerTop = 76 + primaryHeight + settingsHeight;
@@ -123,20 +132,12 @@ public partial class MainForm
 
     void Place (Control c, int x, int y, int w, int h) =>
         c.SetBounds (this.Px (x), this.Px (y), this.Px (w), this.Px (h));
-    void Field (Control c, int y, int w, int unitWidth)
-    {
-      Place (c, right - w - unitWidth, y, w, row);
-      c.Top = this.Px (y) + (this.Px (row) - c.Height) / 2;
-    }
+    void Field (Control c, int y) =>
+        Place (c, right - 116, y + 5, 116, row - 10);
 
     host.AutoScrollPosition = Point.Empty;
     host.SuspendLayout ();
     this.controlPanel.SuspendLayout ();
-    if (!small)
-    {
-      Place (this.heading, 0, 60, width + inset * 2, 35);
-      Place (this.subtitle, 0, 95, width + inset * 2, 22);
-    }
     Place (this.controlPanel, inset, top, width, height);
     Place (this.panelBase, 0, 0, width, 58);
     Place (this.statusAccent, 9, 11, 36, 36);
@@ -147,31 +148,29 @@ public partial class MainForm
     Place (this.panelPrimary, 0, 72, width, primaryHeight);
     Place (this.cbJiggling, 6, 8, width - 12, row);
     Place (this.lblMode, 6, 8 + row, width - 134, row);
-    Field (this.cmbJiggleMode, 8 + row, 112, 0);
+    Field (this.cmbJiggleMode, 8 + row);
     Place (this.lblPeriodLabel, 6, 8 + row * 2, width - 130, row);
-    Field (this.nudPeriod, 8 + row * 2, 86, 24);
-    Place (this.lbPeriod, right - 22, 8 + row * 2, 22, row);
+    Field (this.periodField, 8 + row * 2);
     Place (this.zenDetail, 6, 8 + row * 2, width - 12, row);
     this.zenDetail.TextAlign = ContentAlignment.MiddleLeft;
     this.zenDetail.Visible = zen;
-    this.lblPeriodLabel.Visible = this.nudPeriod.Visible = this.lbPeriod.Visible = !zen;
+    this.lblPeriodLabel.Visible = this.periodField.Visible = !zen;
 
     Place (this.panelSettings, 0, 72 + primaryHeight, width, settingsHeight);
     Place (this.lblDistanceLabel, 6, 0, width - 130, row);
-    Field (this.nudDistance, 0, 86, 24);
-    Place (this.distanceUnit, right - 22, 0, 22, row);
+    Field (this.distanceField, 0);
     Place (this.cbRandom, 6, row, width - 12, row);
-    this.lblDistanceLabel.Visible = this.nudDistance.Visible = this.distanceUnit.Visible = this.cbRandom.Visible = !zen;
+    this.lblDistanceLabel.Visible = this.distanceField.Visible = this.cbRandom.Visible = !zen;
     Place (this.cbRespectLockedState, 6, settingsHeight - 2 * row, width - 12, row);
     Place (this.cbMinimize, 6, settingsHeight - row, width - 12, row);
 
     Place (this.panelFooter, 0, footerTop, width, 44);
-    Place (this.cmdQuit, 0, 8, 158, 34);
-    Place (this.cmdAbout, width - 196, 8, 68, 34);
+    Place (this.cmdQuit, 0, 8, 148, 34);
+    Place (this.cmdAbout, width - 182, 8, 62, 34);
     this.cmdAbout.Visible = !small;
     this.cmdTrayify.Text = small ? GetResourceString ("Panel_Settings") : this.minimizeLabel;
     this.cmdTrayify.AccessibleName = this.cmdTrayify.Text;
-    Place (this.cmdTrayify, width - 126, 8, 126, 34);
+    Place (this.cmdTrayify, width - 118, 8, 118, 34);
     var content = new Size (this.Px (width + inset * 2), this.Px (top + height + inset));
     var available = area.Height - (host.Height - host.ClientSize.Height) - this.Px (16);
     host.AutoScrollMinSize = content;
@@ -228,14 +227,6 @@ public partial class MainForm
     this.LayoutPanel ();
     this.Show ();
     this.Activate ();
-  }
-
-  private void DrawWelcomeIcon (object? sender, PaintEventArgs e)
-  {
-    var side = this.Px (44);
-    var bounds = new Rectangle ((this.ClientSize.Width - side) / 2, this.Px (12), side, side);
-    using var brush = new LinearGradientBrush (bounds, Color.DeepSkyBlue, Color.RoyalBlue, 55F);
-    DrawPointer (e.Graphics, bounds, SystemInformation.HighContrast ? SystemBrushes.WindowText : brush);
   }
 
   private static void DrawPointer (Graphics graphics, Rectangle bounds, Brush brush)

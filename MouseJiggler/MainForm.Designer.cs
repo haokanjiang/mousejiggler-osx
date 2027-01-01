@@ -35,8 +35,8 @@ namespace ArkaneSystems.MouseJiggler
       this.controlPanel = new System.Windows.Forms.Panel ();
       this.panelBase = new System.Windows.Forms.Panel ();
       this.panelPrimary = new System.Windows.Forms.Panel ();
-      this.cmdAbout = new System.Windows.Forms.Button ();
-      this.cmdTrayify = new System.Windows.Forms.Button ();
+      this.cmdAbout = new PanelButton ();
+      this.cmdTrayify = new PanelButton ();
       this.cbJiggling = new PanelSwitch ();
       this.panelSettings = new System.Windows.Forms.Panel ();
       this.nudPeriod = new System.Windows.Forms.NumericUpDown ();
@@ -47,13 +47,13 @@ namespace ArkaneSystems.MouseJiggler
       this.lbPeriod = new System.Windows.Forms.Label ();
       this.lblStatusDetail = new System.Windows.Forms.Label ();
       this.panelFooter = new System.Windows.Forms.Panel ();
-      this.cmdQuit = new System.Windows.Forms.Button ();
+      this.cmdQuit = new PanelButton ();
       this.nudDistance = new System.Windows.Forms.NumericUpDown ();
       this.lblDistanceLabel = new System.Windows.Forms.Label ();
       this.cbMinimize = new PanelSwitch ();
       this.cbRespectLockedState = new PanelSwitch ();
       this.cbRandom = new PanelSwitch ();
-      this.cmbJiggleMode = new System.Windows.Forms.ComboBox ();
+      this.cmbJiggleMode = new PanelButton { IsPicker = true };
       this.trayMenu = new System.Windows.Forms.ContextMenuStrip (this.components);
       this.tsmiOpen = new System.Windows.Forms.ToolStripMenuItem ();
       this.tsmiStartJiggling = new System.Windows.Forms.ToolStripMenuItem ();
@@ -128,8 +128,6 @@ namespace ArkaneSystems.MouseJiggler
       this.cbJiggling.Name = "cbJiggling";
       this.cbJiggling.TabIndex = 0;
       this.cbJiggling.Text = resources.GetString ("cbJiggling.Text");
-      this.cbJiggling.BackColor = System.Drawing.Color.Transparent;
-      this.cbJiggling.UseVisualStyleBackColor = false;
       this.cbJiggling.CheckedChanged += this.cbJiggling_CheckedChanged;
       // 
       // panelSettings
@@ -188,20 +186,16 @@ namespace ArkaneSystems.MouseJiggler
       // 
       // cbMinimize
       // 
-      this.cbMinimize.BackColor = System.Drawing.Color.Transparent;
       this.cbMinimize.Name = "cbMinimize";
       this.cbMinimize.TabIndex = 9;
       this.cbMinimize.Text = resources.GetString ("cbMinimize.Text");
-      this.cbMinimize.UseVisualStyleBackColor = false;
       this.cbMinimize.CheckedChanged += this.cbMinimize_CheckedChanged;
       // 
       // cbRespectLockedState
       // 
-      this.cbRespectLockedState.BackColor = System.Drawing.Color.Transparent;
       this.cbRespectLockedState.Name = "cbRespectLockedState";
       this.cbRespectLockedState.TabIndex = 8;
       this.cbRespectLockedState.Text = resources.GetString ("cbRespectLockedState.Text");
-      this.cbRespectLockedState.UseVisualStyleBackColor = false;
       this.cbRespectLockedState.CheckedChanged += this.cbRespectLockedState_CheckedChanged;
       // 
       // cbRandom
@@ -209,16 +203,12 @@ namespace ArkaneSystems.MouseJiggler
       this.cbRandom.Name = "cbRandom";
       this.cbRandom.TabIndex = 7;
       this.cbRandom.Text = resources.GetString ("cbRandom.Text");
-      this.cbRandom.UseVisualStyleBackColor = true;
       this.cbRandom.CheckedChanged += this.cbRandom_CheckedChanged;
       // 
       // cmbJiggleMode
       // 
-      this.cmbJiggleMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-      this.cmbJiggleMode.FormattingEnabled = true;
       this.cmbJiggleMode.Name = "cmbJiggleMode";
       this.cmbJiggleMode.TabIndex = 1;
-      this.cmbJiggleMode.SelectedIndexChanged += this.cmbJiggleMode_SelectedIndexChanged;
       // 
       // panelPrimary
       //
@@ -328,7 +318,7 @@ namespace ArkaneSystems.MouseJiggler
     private System.Windows.Forms.NumericUpDown nudDistance;
     private System.Windows.Forms.Label lblDistanceLabel;
     private System.Windows.Forms.CheckBox cbMinimize;
-    private System.Windows.Forms.ComboBox cmbJiggleMode;
+    private PanelButton cmbJiggleMode;
     private System.Windows.Forms.Panel panelBase;
     private System.Windows.Forms.CheckBox cbJiggling;
     private System.Windows.Forms.Button cmdAbout;

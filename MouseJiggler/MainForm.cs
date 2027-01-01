@@ -14,7 +14,6 @@ using Microsoft.Win32;
 using System;
 using System.ComponentModel;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Threading;
 using System.Windows.Forms;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
@@ -48,19 +47,9 @@ public partial class MainForm : Form
   {
     this.InitializeComponent ();
     this.InitializePanel (showSettings);
-    this.StylePanelButtons ();
-    this.cmbJiggleMode.Format += (_, e) =>
-    {
-      if (e.ListItem is JiggleMode mode)
-        e.Value = GetJiggleModeDisplayName (mode);
-    };
-
-    // Initialize JiggleMode combo box with enum values
-    this.cmbJiggleMode.Items.Clear ();
-    foreach (JiggleMode mode in Enum.GetValues<JiggleMode> ())
-    {
-      _ = this.cmbJiggleMode.Items.Add (mode);
-    }
+    this.cmbJiggleMode.Click += (_, _) => this.modeMenu.Show (this.cmbJiggleMode, 0, this.cmbJiggleMode.Height);
+    foreach (var mode in Enum.GetValues<JiggleMode> ())
+      this.modeMenu.Items.Add (GetJiggleModeDisplayName (mode), null, (_, _) => this.SelectMode (mode));
 
     // Jiggling on startup?
     this.JiggleOnStartup = jiggleOnStartup;
@@ -69,7 +58,7 @@ public partial class MainForm : Form
     // We do this by setting the controls, and letting them set the properties.
 
     this.cbMinimize.Checked = minimizeOnStartup;
-    this.cmbJiggleMode.SelectedItem = jiggleMode;
+    this.SelectMode (jiggleMode);
     this.cbRandom.Checked = randomTimer;
     this.cbRespectLockedState.Checked = respectLockedState;
 
@@ -258,23 +247,23 @@ public partial class MainForm : Form
 
   private void cbMinimize_CheckedChanged (object sender, EventArgs e) => this.MinimizeOnStartup = this.cbMinimize.Checked;
 
-  private void cmbJiggleMode_SelectedIndexChanged (object sender, EventArgs e)
+  private void SelectMode (JiggleMode mode)
   {
-    if (this.cmbJiggleMode.SelectedItem is JiggleMode mode)
+    this.cmbJiggleMode.Text = GetJiggleModeDisplayName (mode);
+    foreach (ToolStripMenuItem item in this.modeMenu.Items)
+      item.Checked = item.Text == this.cmbJiggleMode.Text;
+    this.JiggleMode = mode;
+    this.lastMovement.Text = string.Empty;
+    this.LayoutPanel ();
+    this.UpdatePanelStatus ();
+    this.Pattern = mode switch
     {
-      this.JiggleMode = mode;
-      this.lastMovement.Text = string.Empty;
-      this.LayoutPanel ();
-      this.UpdatePanelStatus ();
-      this.Pattern = mode switch
-      {
-        JiggleMode.Normal => JigglePatterns.Normal,
-        JiggleMode.Zen => JigglePatterns.Zen,
-        JiggleMode.Circle => JigglePatterns.Circle,
-        JiggleMode.Linear => JigglePatterns.Linear,
-        _ => throw new ArgumentOutOfRangeException (null, mode, GetResourceString ("Error_NoPatternForMode"))
-      };
-    }
+      JiggleMode.Normal => JigglePatterns.Normal,
+      JiggleMode.Zen => JigglePatterns.Zen,
+      JiggleMode.Circle => JigglePatterns.Circle,
+      JiggleMode.Linear => JigglePatterns.Linear,
+      _ => throw new ArgumentOutOfRangeException (null, mode, GetResourceString ("Error_NoPatternForMode"))
+    };
   }
 
   private void cbRandom_CheckedChanged (object sender, EventArgs e)
@@ -355,24 +344,6 @@ public partial class MainForm : Form
     this.panelBase.Invalidate ();
   }
 
-  private void StylePanelButtons ()
-  {
-    if (SystemInformation.HighContrast)
-      return;
-
-    var hover = Application.IsDarkModeEnabled ? Color.FromArgb (69, 53, 43) : Color.FromArgb (240, 227, 216);
-    foreach (var button in new ButtonBase[] { this.cmdAbout, this.cmdTrayify, this.cmdQuit })
-    {
-      button.FlatStyle = FlatStyle.Flat;
-      button.FlatAppearance.BorderSize = 0;
-      button.FlatAppearance.MouseOverBackColor = hover;
-      button.FlatAppearance.MouseDownBackColor = hover;
-      button.BackColor = Color.Transparent;
-      button.UseVisualStyleBackColor = false;
-    }
-    this.cmdQuit.TextAlign = ContentAlignment.MiddleLeft;
-  }
-
   private void DrawDivider (object? sender, PaintEventArgs e)
   {
     using var pen = new Pen (SystemInformation.HighContrast ? SystemColors.WindowText
@@ -385,23 +356,14 @@ public partial class MainForm : Form
     if (SystemInformation.HighContrast)
       return;
 
-    var dpiScale = this.DeviceDpi / 96F;
-    var card = new RectangleF (0, 0, this.panelBase.ClientSize.Width - 1,
-        this.panelBase.ClientSize.Height - 1);
-    var dark = Application.IsDarkModeEnabled;
-    var fill = dark ? Color.FromArgb (62, 56, 53) : Color.FromArgb (241, 233, 227);
-
-    using var path = new GraphicsPath ();
-    path.AddRoundedRectangle (card, new SizeF (12F * dpiScale, 12F * dpiScale));
-    using var brush = new SolidBrush (fill);
-    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-    e.Graphics.FillPath (brush, path);
+    var fill = Application.IsDarkModeEnabled ? Color.FromArgb (61, 55, 52) : Color.FromArgb (244, 235, 228);
+    PanelColors.Fill (e.Graphics, this.panelBase.ClientRectangle, this.Px (12), fill);
   }
 
   private void statusAccent_Paint (object sender, PaintEventArgs e)
   {
     using var brush = new SolidBrush (SystemInformation.HighContrast ? SystemColors.WindowText
-        : this.JigglingActive ? PanelSwitch.Accent : SystemColors.GrayText);
+        : this.JigglingActive ? PanelColors.Accent : SystemColors.GrayText);
     DrawPointer (e.Graphics, this.statusAccent.ClientRectangle, brush);
   }
 

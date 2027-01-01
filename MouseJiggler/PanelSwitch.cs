@@ -7,9 +7,12 @@ namespace ArkaneSystems.MouseJiggler;
 
 internal sealed class PanelSwitch : CheckBox
 {
-  internal static Color Accent => Application.IsDarkModeEnabled
-      ? Color.FromArgb (217, 143, 82)
-      : Color.FromArgb (166, 75, 35);
+  public PanelSwitch ()
+  {
+    this.DoubleBuffered = true;
+    if (!SystemInformation.HighContrast)
+      this.BackColor = PanelColors.Surface;
+  }
 
   protected override void OnPaint (PaintEventArgs e)
   {
@@ -19,6 +22,7 @@ internal sealed class PanelSwitch : CheckBox
       return;
     }
 
+    e.Graphics.Clear (PanelColors.Surface);
     var scale = this.DeviceDpi / 96F;
     var trackWidth = 36F * scale;
     var trackHeight = 20F * scale;
@@ -33,11 +37,11 @@ internal sealed class PanelSwitch : CheckBox
     var knobInset = 2F * scale;
     var knobDiameter = track.Height - 2 * knobInset;
     var knobX = this.Checked ? track.Right - knobInset - knobDiameter : track.Left + knobInset;
-    var trackColor = this.Checked && this.Enabled ? Accent
+    var trackColor = this.Checked && this.Enabled ? PanelColors.Accent
         : Application.IsDarkModeEnabled ? Color.FromArgb (95, 89, 86) : Color.FromArgb (146, 139, 135);
 
     using var path = new GraphicsPath ();
-    path.AddRoundedRectangle (track, new SizeF (track.Height / 2F, track.Height / 2F));
+    path.AddRoundedRectangle (track, new SizeF (track.Height, track.Height));
     using var brush = new SolidBrush (trackColor);
     e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
     e.Graphics.FillPath (brush, path);
