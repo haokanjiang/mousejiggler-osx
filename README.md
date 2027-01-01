@@ -5,7 +5,7 @@
 Keep the display awake during a long installation, presentation or monitoring session. Move the pointer slightly while idle, or choose Zen to keep it still. Available for Windows and macOS in English and Simplified Chinese.
 
 <p>
-  <img src="docs/screenshots/macos-panel.png" width="264" alt="macOS menu bar panel with the last movement time, current interval and settings">
+  <img src="docs/screenshots/windows-light.png" width="264" alt="Windows settings showing the current random interval">
   <img src="docs/screenshots/macos-access.png" width="416" alt="macOS Accessibility setup window">
 </p>
 

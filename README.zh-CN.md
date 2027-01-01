@@ -5,7 +5,7 @@
 在长时间安装、演示或监看任务时保持显示器唤醒。可以让鼠标在空闲时小幅移动，也可以选择「静默」让指针留在原处。支持 Windows 和 macOS，提供简体中文和英文界面。
 
 <p>
-  <img src="docs/screenshots/macos-panel.png" width="264" alt="macOS 菜单栏面板，显示最近移动时间、本轮间隔和各项设置">
+  <img src="docs/screenshots/windows-dark.png" width="264" alt="Windows 控制面板显示本轮随机间隔">
   <img src="docs/screenshots/macos-access.png" width="416" alt="macOS 首次启动的辅助功能授权窗口">
 </p>
 
