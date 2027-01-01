@@ -20,7 +20,7 @@
 "System can sleep" = "系统可以睡眠";
 "Display stays awake" = "显示器保持唤醒";
 "Every %d seconds" = "每 %d 秒";
-"This interval: %d s · 1–%d s" = "本次间隔 %d 秒 · 1–%d 秒";
+"This interval: %d s" = "本次间隔 %d 秒";
 "Interval" = "间隔";
 "Distance" = "距离";
 "Quit Mouse Jiggler" = "退出 Mouse Jiggler";

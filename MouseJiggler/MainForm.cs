@@ -336,7 +336,7 @@ public partial class MainForm : Form
       "Paused" => GetResourceString ("Panel_Paused"),
       _ when this.JiggleMode == JiggleMode.Zen => GetResourceString ("MainForm_StatusZenDetail"),
       _ when this.RandomTimer => string.Format (GetResourceString ("MainForm_StatusRandomInterval"),
-          this.jiggleTimer.Interval / 1000, this.JigglePeriod),
+          this.jiggleTimer.Interval / 1000),
       _ => string.Format (GetResourceString ("MainForm_StatusInterval"), this.JigglePeriod)
     };
     this.UpdateNotificationAreaText ();

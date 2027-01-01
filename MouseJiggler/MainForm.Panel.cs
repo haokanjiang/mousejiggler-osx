@@ -74,7 +74,7 @@ public partial class MainForm
     this.lblStatusDetail.AutoEllipsis = true;
     this.lblMode.AutoSize = this.lblPeriodLabel.AutoSize = this.lblDistanceLabel.AutoSize = false;
     this.lblMode.TextAlign = this.lblPeriodLabel.TextAlign = this.lblDistanceLabel.TextAlign = ContentAlignment.MiddleLeft;
-    this.lbPeriod.TextAlign = this.distanceUnit.TextAlign = ContentAlignment.MiddleRight;
+    this.lbPeriod.TextAlign = this.distanceUnit.TextAlign = ContentAlignment.MiddleCenter;
     this.lbPeriod.Text = GetResourceString ("Panel_Seconds");
     this.nudPeriod.AccessibleName = this.lblPeriodLabel.Text;
     this.nudDistance.AccessibleName = this.lblDistanceLabel.Text;

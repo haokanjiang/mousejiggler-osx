@@ -34,6 +34,12 @@ internal static class PanelColors
 // The native dark theme can add a border even to FlatStyle.Flat buttons.
 internal sealed class PanelButton : Button
 {
+  public PanelButton ()
+  {
+    if (!SystemInformation.HighContrast)
+      this.FlatStyle = FlatStyle.Flat;
+  }
+
   private bool hovered;
   internal bool IsPicker;
 
@@ -102,7 +108,15 @@ internal sealed class NumberField : Panel
 
     this.BackColor = PanelColors.Surface;
     editor.BorderStyle = BorderStyle.None;
-    editor.BackColor = unit.BackColor = PanelColors.Input;
+    editor.BackColor = PanelColors.Input;
+    unit.BackColor = PanelColors.Surface;
+    editor.Layout += (_, _) =>
+    {
+      // Borderless UpDownEdit starts at y=0 despite its taller spinner.
+      foreach (Control part in editor.Controls)
+        if (part is TextBoxBase)
+          part.Top = Math.Max (0, (editor.ClientSize.Height - part.Font.Height) / 2);
+    };
     editor.Enter += (_, _) => this.Invalidate ();
     editor.Leave += (_, _) => this.Invalidate ();
     foreach (Control part in editor.Controls)
@@ -133,13 +147,17 @@ internal sealed class NumberField : Panel
     var pad = (int)Math.Round (8 * this.DeviceDpi / 96F);
     var h = this.editor.PreferredHeight;
     this.editor.SetBounds (pad, (this.Height - h) / 2, Math.Max (1, this.Width - 5 * pad), h);
-    this.unit.SetBounds (this.Width - 4 * pad, (this.Height - h) / 2, 3 * pad, h);
+    this.unit.SetBounds (this.Width - 3 * pad, 0, 3 * pad, this.Height);
   }
 
   protected override void OnPaint (PaintEventArgs e)
   {
     base.OnPaint (e);
     if (!SystemInformation.HighContrast)
-      PanelColors.Fill (e.Graphics, this.ClientRectangle, 7 * this.DeviceDpi / 96F, PanelColors.Input, this.ContainsFocus);
+    {
+      var field = this.ClientRectangle;
+      field.Width = this.unit.Left;
+      PanelColors.Fill (e.Graphics, field, 7 * this.DeviceDpi / 96F, PanelColors.Input, this.ContainsFocus);
+    }
   }
 }

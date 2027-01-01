@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using ArkaneSystems.MouseJiggler;
 
@@ -42,6 +43,8 @@ internal static class PanelTest
     ((CheckBox)panel.Controls.Find ("cbRandom", true)[0]).Checked = true;
     toggle.Checked = true;
     Capture ("active");
+    if (panel.Controls.Find ("panelBase", true)[0].Controls.OfType<Label> ().Any (label => label.Text.Contains ("1–")))
+      throw new InvalidOperationException ("The status should only show the current interval");
     toggle.Checked = false;
     Capture ("stopped");
   }

@@ -23,7 +23,7 @@ ditto "$app_dir" "$scratch/staging/Mouse Jiggler.app"
 cp "$source_dir/../LICENSE" "$scratch/staging/LICENSE"
 ln -s /Applications "$scratch/staging/Applications"
 cat > "$scratch/staging/README.txt" <<'EOF'
-Mouse Jiggler 3.2.0 — macOS 13+ (Apple Silicon / Intel)
+Mouse Jiggler 3.2.1 — macOS 13+ (Apple Silicon / Intel)
 
 安装 / Install
 将 Mouse Jiggler.app 拖入 Applications，然后从“应用程序”打开。

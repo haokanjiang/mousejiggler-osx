@@ -132,7 +132,7 @@
     <value>每 {0} 秒</value>
   </data>
   <data name="MainForm_StatusRandomInterval" xml:space="preserve">
-    <value>本次间隔 {0} 秒 · 1–{1} 秒</value>
+    <value>本次间隔 {0} 秒</value>
   </data>
   <data name="Panel_Subtitle" xml:space="preserve">
     <value>让显示器保持唤醒</value>

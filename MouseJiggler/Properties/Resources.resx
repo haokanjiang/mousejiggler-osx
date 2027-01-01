@@ -237,7 +237,7 @@
     <value>Every {0} seconds</value>
   </data>
   <data name="MainForm_StatusRandomInterval" xml:space="preserve">
-    <value>This interval: {0} s · 1–{1} s</value>
+    <value>This interval: {0} s</value>
   </data>
   <data name="Panel_Subtitle" xml:space="preserve">
     <value>Keep your display awake</value>

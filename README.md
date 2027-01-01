@@ -56,7 +56,7 @@ Press **Ctrl + Shift + J** (**⌃⇧J** on Mac) to toggle the session. Settings 
 | Circle | Follows an eight-step loop |
 | Linear | Alternates horizontally |
 
-- **Interval** accepts 1 to 10,800 seconds. Random mode starts with the configured delay. After each jiggle it draws a whole number of seconds uniformly from 1 through that limit. The status card shows the current delay and range. The field retains the upper limit.
+- **Interval** accepts 1 to 10,800 seconds. Random mode starts with the configured delay. After each jiggle it draws a whole number of seconds uniformly from 1 through that limit. The status card shows the current delay. The field retains the upper limit.
 - **Distance** is a multiplier from 1 to 120. At 1, Normal requests a movement of four units on each axis. Large multipliers can make the pointer difficult to control.
 - **No visible movement?** Check that Zen is off, move the pointer outside the panel, release the mouse buttons and wait for a full idle interval. Manual movement or hovering over the panel skips a tick. The timestamp shows the last detected pointer movement.
 - **Pause while locked** suspends movement and the keep-awake request while the session is locked. Unlocking resumes an enabled session.

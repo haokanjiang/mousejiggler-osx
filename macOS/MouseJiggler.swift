@@ -248,7 +248,7 @@ struct ControlPanel: View {
             return NSLocalizedString("Display stays awake", comment: "")
         }
         if random {
-            return String(format: NSLocalizedString("This interval: %d s · 1–%d s", comment: ""), jiggler.interval.current, seconds)
+            return String(format: NSLocalizedString("This interval: %d s", comment: ""), jiggler.interval.current)
         }
         return String(format: NSLocalizedString("Every %d seconds", comment: ""), seconds)
     }
