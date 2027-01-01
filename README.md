@@ -1,135 +1,120 @@
-mousejiggler
-============
+# Mouse Jiggler
 
-[简体中文说明 / Simplified Chinese README](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Download the latest release](https://github.com/haokanjiang/mousejiggler-osx/releases/latest)
 
-Mouse Jiggler is a very simple piece of software whose sole function is to "fake" mouse input to Windows, and jiggle the mouse pointer back and forth.
+Keep the display awake during a long installation, presentation or monitoring session. Move the pointer slightly while idle, or choose Zen to keep it still. Available for Windows and macOS in English and Simplified Chinese.
 
-Useful for avoiding screensavers or other things triggered by idle detection that, for whatever reason, you can't turn off any other way; or as a quick way to stop a screensaver activating during an installation or when monitoring a long operation without actually having to muck about with the screensaver settings.
+<p>
+  <img src="docs/screenshots/macos-panel.png" width="264" alt="macOS menu bar panel with the last movement time, current interval and settings">
+  <img src="docs/screenshots/macos-access.png" width="416" alt="macOS Accessibility setup window">
+</p>
 
-Why You Should Not Use This
-===========================
+## Choose a download
 
-This is not a tool for sneaking past your IT department.
+Use [this repository’s releases](https://github.com/haokanjiang/mousejiggler-osx/releases) for the cross-platform build. Packages from the upstream project may have a different interface and feature set.
 
-Mouse Jiggler is easily detectable by any decent monitoring software. This is because these days decent monitoring software can pick up anything that doesn't use rootkit-style techniques to hide, and frankly, we have enough problems with false positives detecting Mouse Jiggler as malware without going down that road.
+| Computer | File | Requirements |
+| --- | --- | --- |
+| Mac, Apple silicon or Intel | `MouseJiggler-macOS-universal.dmg` | macOS 13 or later |
+| Windows, Intel or AMD | `MouseJiggler-standalone-x64.zip` | Runtime included |
+| Windows on Arm | `MouseJiggler-standalone-arm64.zip` | Runtime included |
+| Windows, Intel or AMD | `MouseJiggler-mainline-x64.zip` | .NET 10 Desktop Runtime |
+| Windows on Arm | `MouseJiggler-mainline-arm64.zip` | .NET 10 Desktop Runtime |
 
-Basically, if you're looking for something to sneak past your IT department or monitoring software written by anyone who's even half awake, you don't want software. You want hardware. Now, you could buy one of the commercial dedicated mouse jigglers that police departments, etc., use to prevent computers from going idle, automatically logging out, and otherwise inconveniencing law enforcement, but instead, I suggest you buy yourself a Raspberry Pi Pico, and follow the instructions here:
+On Windows, check **Settings → System → About → System type**. Choose **standalone** if you’re unsure whether .NET is installed. To verify a download against `SHA256SUMS.txt`, use `Get-FileHash <path> -Algorithm SHA256` in PowerShell or `shasum -a 256 <path>` on macOS.
 
-https://www.tomshardware.com/how-to/diy-mouse-jiggler-raspberry-pi-pico
+## Getting started
 
-to make yourself a nice convenient little plug-in.
+### Windows
 
-Installation
-============
+1. Extract the whole ZIP and run `MouseJiggler.exe`. The configuration window opens by default. Turn on **Jiggling** to start.
+2. Click the tray icon for quick controls. Choose **Open settings**, double-click the tray icon or run the executable again to return to the configuration window. Both views share one session.
+3. Closing or minimizing the window leaves the app in the tray. Choose **Quit Mouse Jiggler** to exit.
 
-The easiest means of installing Mouse Jiggler is using either Winget or Chocolatey:
+### macOS
 
-`winget install ArkaneSystems.MouseJiggler`
+1. Open the DMG, drag **Mouse Jiggler.app** to Applications and launch it from there. The release build is ad-hoc signed and has not been notarized by Apple. If macOS blocks it, verify the source and checksum first. Choose **Open Anyway** in **System Settings → Privacy & Security** only if you trust the download and the option is available.
+2. Choose **Grant Access** and enable the installed copy in **Privacy & Security → Accessibility**. No screen recording permission is required.
+3. Choose **Open Mouse Jiggler** or click the pointer in the menu bar. Right-click the icon to start, stop or quit.
 
-or
+**Already granted access?** Quit any extra copies and make sure you launched the app in Applications. Rebuilding or changing the signing identity can invalidate a previous grant. With the app running, check what the graphical process sees.
 
-`choco install mouse-jiggler --version=3.1.0`
-
-Bare releases continue to be available on the [releases page](https://github.com/arkane-systems/mousejiggler/releases), as _MouseJiggler-mainline-x64.zip_ or _MouseJiggler-mainline-arm64.zip_, for installation without administrative permissions, although the [.NET 10 Desktop runtime](https://dotnet.microsoft.com/en-us/download/dotnet/latest/runtime) must be installed first.
-
-Please note that due to a compatibility issue with the Chocolatey shims, running Mouse Jiggler via the shim does not display command-line help or the Mouse Jiggler version when the -h/--help/-? or --version switches are used. To do so, Mouse Jiggler must be invoked directly. To easily discover the location of the original Mouse Jiggler executable for this purpose, run:
-
-`mousejiggler --shimgen-log`
-
-Portable Version
-----------------
-
-A portable version of Mouse Jiggler (i.e., one which does not require the .NET runtime, and so can be installed on locked-down corporate machines that don't have it installed) is available on the [releases page](https://github.com/arkane-systems/mousejiggler/releases), as _MouseJiggler-standalone-x64.zip_ or _MouseJiggler-standalone-arm64.zip_. Just unzip and go.
-
-**DO NOT USE THIS VERSION IF YOU HAVE ANY OTHER ALTERNATIVE.**
-
-Let me put it to you this way. _Mainline_ Mouse Jiggler, at the time of writing, is a single executable 24 MB in size. _Portable_ Mouse Jiggler is an executable **134 MB** in size, for one of the most trivial applications imaginable, after all the assorted  magic is done. (These numbers are for x64. The arm64 numbers are slightly bigger.) It's a bloated behemoth. If there is _any_ possibility that you will _ever_ run any other app that uses the .NET runtime, you are much better off installing that and the regular version.
-
-The only reason this exists is for those poor sods whose IT department makes it impossible to do that, and may their deities have mercy on their souls.
-
-Operation
-=========
-
-Simply run the MouseJiggle.exe included in the release .zip file. Check the "Jiggling?" checkbox to start jiggling the mouse pointer; uncheck it to stop. You can also press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> to toggle jiggling at any time. To enable you to use the computer normally even with jiggling enabled, jiggling is automatically paused when the mouse is moved, and resumes after a complete jiggle interval without mouse movement.
-
-Check the "Settings..." checkbox to reveal the settings; these should be relatively self-explanatory. The jiggle mode dropdown allows you to select from different jiggling modes. These include:
-
-* Normal: the pointer is jiggled back and forth diagonally.
-* Zen: the pointer is jiggled 'virtually' - the system believes it to be moving and thus screen saver activation, etc., is prevented, but the pointer does not actually move. This, however, may not work with a few applications which chose to implement their own idle detection.
-* Circle: the pointer is jiggled in a circular pattern.
-* Linear: the pointer is jiggled back and forth horizontally.
-
-Other settings permit you to adjust the jiggle interval, the distance multiplier of the jiggle up to 120 (_not_ a direct pixel value; note that high multipliers will make it difficult to use the mouse to turn off jiggling), whether the timer is randomized (i.e., whether the interval between jiggles is constant or random within a range from one second to the selected interval), and whether jiggling should pause when Windows is locked.
-
-To minimize Mouse Jiggler to the notification area, click the down-arrow button.
-
-These settings are remembered from session to session. They can also be overridden by command-line options:
-
-```
-Usage:
-  MouseJiggler [options]
-
-Options:
-  -j, --jiggle               Start with jiggling enabled.
-  -m, --minimized            Start minimized. [default: False]
-  -o, --mode <mode>          Start with the specified jiggle mode (Normal, Zen, Circle, Linear). [default: Normal]
-  -r, --random               Start with random timer enabled. [default: False]
-  -s, --seconds <seconds>    Set number of seconds for the jiggle interval. [default: 60]
-  -d, --distance <distance>  Set the multiplier for the jiggle distance. [default: 1]
-  -g, --settings             Start with settings panel displayed.
-  -l, --respect-locked-state Respect the locked state by pausing jiggling while the workstation is locked. [default: False]
-  --stop-jiggling            Tell an already-running instance to stop jiggling, then exit. Does not start the application.
-  --version                  Show version information
-  -?, -h, --help             Show help and usage information
+```sh
+"/Applications/Mouse Jiggler.app/Contents/MacOS/MouseJiggler" --permission-status
 ```
 
-The `-j` command-line switch tells Mouse Jiggler to commence jiggling immediately on startup. Neither this nor '-g' are persistent.
+`Accessibility` unlocks the controls. `Mouse events` indicates whether macOS allows pointer events. If only the latter is denied, choose **Request Mouse Event Access** in the panel.
 
-Scheduling a stop
------------------
+## Controls and troubleshooting
 
-Mouse Jiggler deliberately doesn't have a built-in timer to stop jiggling at a set time (see "Features That Will Not Be Implemented" below) — Windows Task Scheduler already does this well, and `--stop-jiggling` gives it something clean to drive: it finds the already-running instance, tells it to uncheck "Jiggling?", and exits, without starting a second copy of the app. If there's no instance running, it does nothing and exits with a non-zero status.
+Press **Ctrl + Shift + J** (**⌃⇧J** on Mac) to toggle the session. Settings are saved locally. A regular launch starts with jiggling off. With **Start minimized** enabled, use the tray or menu bar to open the controls.
 
-For example, to stop jiggling at 17:00 every day:
+| Mode | Pointer behavior |
+| --- | --- |
+| Normal | Alternates diagonally |
+| Zen | Keeps the display awake without moving the pointer |
+| Circle | Follows an eight-step loop |
+| Linear | Alternates horizontally |
 
+- **Interval** accepts 1 to 10,800 seconds. Random mode starts with the configured delay. After each jiggle it draws a whole number of seconds uniformly from 1 through that limit. The status card shows the current delay and range. The field retains the upper limit.
+- **Distance** is a multiplier from 1 to 120. At 1, Normal requests a movement of four units on each axis. Large multipliers can make the pointer difficult to control.
+- **No visible movement?** Check that Zen is off, move the pointer outside the panel, release the mouse buttons and wait for a full idle interval. Manual movement or hovering over the panel skips a tick. The timestamp shows the last detected pointer movement.
+- **Pause while locked** suspends movement and the keep-awake request while the session is locked. Unlocking resumes an enabled session.
+
+## Command line
+
+Quit an existing instance before starting with new options. These examples start Normal mode with a random delay up to 10 seconds, a distance multiplier of 2 and pause on lock.
+
+```powershell
+.\MouseJiggler.exe -j -o normal -r -s 10 -d 2 -l
 ```
-schtasks /create /tn "Stop Mouse Jiggler" /tr "\"C:\Path\To\MouseJiggler.exe\" --stop-jiggling" /sc daily /st 17:00
+
+```sh
+open "/Applications/Mouse Jiggler.app" --args -j -o normal -r -s 10 -d 2 -l
 ```
 
-Localization
-============
+| Option | Effect |
+| --- | --- |
+| `-j`, `--jiggle` | Start jiggling immediately |
+| `-m`, `--minimized` | Start in the tray or menu bar |
+| `-g`, `--settings` | Open the controls even when minimized |
+| `-o`, `--mode` | `normal`, `zen`, `circle`, `linear` |
+| `-r`, `--random` | Enable random intervals |
+| `-s`, `--seconds` | Set the interval in seconds, initially 60 |
+| `-d`, `--distance` | Set the distance multiplier, initially 1 |
+| `-l`, `--respect-locked-state` | Pause while locked |
+| `--stop-jiggling` | Stop the existing session and leave the app open |
+| `--permission-status` | Query the running app’s permissions on macOS |
+| `-h`, `-?`, `--help` or `--version` | Print help or version |
 
-Mouse Jiggler is available in English and Simplified Chinese ([简体中文说明](README.zh-CN.md)). Strings are stored as resource (`.resx`) files alongside the source files that use them (`MainForm.resx`, `AboutBox.resx`, `Properties/Resources.resx`), with one culture-specific `.<culture>.resx` file per language (e.g. `MainForm.zh-CN.resx`).
+To schedule a stop, run `MouseJiggler.exe --stop-jiggling` from Windows Task Scheduler or invoke `"/Applications/Mouse Jiggler.app/Contents/MacOS/MouseJiggler" --stop-jiggling` on Mac. The command returns a nonzero status when no instance is running.
 
-Contributions of additional localizations are very welcome — if you'd like to add a translation for another language, open a pull request with the corresponding `.<culture>.resx` files (and, ideally, a translated `README.<culture>.md`); you don't need to touch any code.
+## Build from source
 
-Bugs
-====
+**Windows** requires the .NET 10 SDK. From the repository root, choose one of the four publish profiles above, such as `standalone-x64`.
 
-When installed using Chocolatey, command-line help may not be displayed properly. See "installation" above.
+```powershell
+dotnet publish MouseJiggler/MouseJiggler.csproj -c Release -p:PublishProfile=standalone-x64
+```
 
-Features That Will Not Be Implemented
-=====================================
+Find the output in `MouseJiggler/bin/Release/publish/<profile>/`.
 
-This is a list of feature requests which I've decided won't be implemented in Mouse Jiggler for one reason or another, along with what those reasons are, just for reference:
+**macOS** builds use the Swift compiler and macOS SDK from Xcode 26 or later. For a first build, replace the placeholder with an existing code signing identity. Later builds try to reuse the identity of the installed or previously built app. Use `-` explicitly for temporary ad-hoc builds.
 
- * Autorun on startup (because that's what the Startup group, Task Scheduler, etc. are for; it's inelegant to duplicate system facilities in a minimal app).
- * Concealment features (from as simple as changed icons or names, to more complex schemes¹).
- * Timed startup/shutdown (again, Task Scheduler is for this — see "Scheduling a stop" above for a clean way to drive it with `--stop-jiggling`).
+```sh
+swiftc macOS/Interval.swift macOS/tests/main.swift -o /tmp/mj-interval-tests
+/tmp/mj-interval-tests
+MOUSEJIGGLER_SIGNING_IDENTITY="<local signing identity>" ./macOS/build-dmg.sh
+```
 
- 1. Look. I know that a lot of folks use this to deal with annoying monitor-your-employees software, and with that motive, I have every sympathy. However, the more I add features that smell malware-ish, the more likely it is that the app will be flagged as malware by antivirus software, and the more likely it is that users will have trouble getting it installed and running. Also, not to put too fine a point on it, but anything I can add that doesn't qualify as *actual* malware is only going to give you a false sense of security. If you're going to end up being fired for running unauthorized anti-monitoring software, I'd much rather it wasn't because you thought I told you'd be safe.
+The app and DMG appear under `macOS/build/`. Use `./macOS/build.sh` for just the app. Notarized distribution requires Developer ID signing and Apple notarization.
 
-Support
-=======
+## Release both platforms
 
-Mouse Jiggler is a free product provided without warranty or support.
+1. Go to **Actions → Desktop Release → Run workflow** and choose a branch. Leave `tag` empty for a build-only run. Download the verified files from the `desktop-release` artifact.
+2. Before publishing, align the versions in the project, app metadata and installation notes. Enter a new tag such as `v3.2.0`. Once all builds and checks pass, the workflow creates one release with four Windows ZIPs, one universal DMG and `SHA256SUMS.txt`.
+3. Alternatively, publish a draft on GitHub. The workflow builds its tag and uploads the assets, replacing files with matching names. Use one release path per version.
 
-Usage Limitations
-=================
+## Credits and license
 
-As per our new license terms, Mouse Jiggler is not to be used by any agency of the United States government, or by any employee of the United States government while engaged in their employment, or on any system owned or controlled by the United States government, or by any entity doing business with the United States government in a manner that would subject Mouse Jiggler or its developers to any regulations or laws governing software used by the United States government.
-
-I regret the necessity of this, but given the United States government's recent incredible disregard for private property and the obligations of contracts, I have no desire to either (a) get any of it on me, or (b) encourage the belief that such behavior comes without consequence.
-
-I apologize to any users who are affected by this, but I hope you understand the reasons for it.
+Based on [Arkane Systems Mouse Jiggler](https://github.com/arkane-systems/mousejiggler). Follow your device usage policies. The software is provided as-is without warranty. The [modified Microsoft Public License](LICENSE) governs use and distribution. See section 4 for specific restrictions on US government-related use.
